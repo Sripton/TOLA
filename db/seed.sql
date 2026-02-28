@@ -1,26 +1,32 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
+-- модель User
 CREATE TABLE IF NOT EXISTS users (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name VARCHAR(255) NOT NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- id 
+  name VARCHAR(255) NOT NULL, -- имя 
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(), -- дата создания
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW() -- дата изменения
 );
 
+-- модель BonusTransaction
 CREATE TABLE IF NOT EXISTS bonus_transactions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
-  type VARCHAR(20) NOT NULL CHECK (type IN ('accrual', 'spend')),
-  amount INTEGER NOT NULL CHECK (amount > 0),
-  expires_at TIMESTAMP NULL,
-  request_id VARCHAR(255) NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), -- id 
+  -- user_id => связь с User через id
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE, 
+  type VARCHAR(20) NOT NULL CHECK (type IN ('accrual', 'spend')), -- тип ENUM начисление | расход
+  amount INTEGER NOT NULL CHECK (amount > 0), -- количество
+  expires_at TIMESTAMP NULL, -- срок истечения
+  request_id VARCHAR(255) NULL, -- запрос по id
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(), -- дата создания
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW() -- дата изменения
 );
 
+-- индекс для ускорения запросов
+-- получить все транзакции пользовтеля...
 CREATE INDEX IF NOT EXISTS bonus_transactions_user_id_created_at_idx
   ON bonus_transactions (user_id, created_at);
 
+ -- защита от дублей
 CREATE UNIQUE INDEX IF NOT EXISTS bonus_transactions_request_id_uq
   ON bonus_transactions (request_id);
 

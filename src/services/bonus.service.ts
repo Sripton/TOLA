@@ -1,18 +1,21 @@
-import { BonusTransaction } from '../models/BonusTransaction';
+import { BonusTransaction } from "../models/BonusTransaction"; // модель
 
-type AppError = Error & { status?: number };
+type AppError = Error & { status?: number }; // ошибка
 
+// функция выкидывает ошибку
 function createAppError(message: string, status: number): AppError {
-  const error = new Error(message) as AppError;
-  error.status = status;
-  return error;
+  const error = new Error(message) as AppError; // сообщение об ошибке
+  error.status = status; // код ошибки
+  return error; // ошибка
 }
 
+// ? параметр id пользователя
 export async function getUserBalance(userId: string): Promise<number> {
+  // начисления
   const accruals = await BonusTransaction.findAll({
     where: {
-      user_id: userId,
-      type: 'accrual',
+      user_id: userId, // id пользователя
+      type: "accrual", // тип - начисление
     },
   });
 
@@ -21,21 +24,24 @@ export async function getUserBalance(userId: string): Promise<number> {
   // TODO: учитывать expires_at
   // TODO: учитывать spend
   // TODO: учитывать конкурентные списания
-  return balance;
+  return balance; // 1400 
 }
 
-export async function spendBonus(userId: string, amount: number): Promise<void> {
+export async function spendBonus(
+  userId: string,
+  amount: number,
+): Promise<void> {
   // Legacy-набросок: намеренно наивная реализация для задания.
   // Здесь специально нет транзакции, защиты от гонок и идемпотентности.
   const balance = await getUserBalance(userId);
 
   if (balance < amount) {
-    throw createAppError('Not enough bonus', 400);
+    throw createAppError("Not enough bonus", 400);
   }
 
   await BonusTransaction.create({
     user_id: userId,
-    type: 'spend',
+    type: "spend",
     amount,
     expires_at: null,
     request_id: null,

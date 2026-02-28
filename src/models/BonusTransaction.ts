@@ -5,7 +5,7 @@ import {
   InferCreationAttributes,
   Model,
   Sequelize,
-} from 'sequelize';
+} from "sequelize";
 
 export class BonusTransaction extends Model<
   InferAttributes<BonusTransaction>,
@@ -13,7 +13,7 @@ export class BonusTransaction extends Model<
 > {
   declare id: CreationOptional<string>;
   declare user_id: string;
-  declare type: 'accrual' | 'spend';
+  declare type: "accrual" | "spend";
   declare amount: number;
   declare expires_at: Date | null;
   declare request_id: string | null;
@@ -38,7 +38,7 @@ export function initBonusTransactionModel(sequelize: Sequelize): void {
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
-          isIn: [['accrual', 'spend']],
+          isIn: [["accrual", "spend"]],
         },
       },
       amount: {
@@ -69,12 +69,12 @@ export function initBonusTransactionModel(sequelize: Sequelize): void {
     },
     {
       sequelize,
-      tableName: 'bonus_transactions',
-      modelName: 'BonusTransaction',
+      tableName: "bonus_transactions",
+      modelName: "BonusTransaction",
       underscored: true,
       timestamps: true,
-      createdAt: 'created_at',
-      updatedAt: 'updated_at',
+      createdAt: "created_at",
+      updatedAt: "updated_at",
     },
   );
 }
