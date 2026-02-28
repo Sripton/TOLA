@@ -9,7 +9,7 @@ function createAppError(message: string, status: number): AppError {
   return error; // ошибка
 }
 
-// ? параметр id пользователя
+//  параметр id пользователя
 export async function getUserBalance(userId: string): Promise<number> {
   // начисления
   const accruals = await BonusTransaction.findAll({
@@ -19,26 +19,28 @@ export async function getUserBalance(userId: string): Promise<number> {
     },
   });
 
+  // сумируем все начисления данного пользотвеля
   const balance = accruals.reduce((sum, tx) => sum + tx.amount, 0);
 
   // TODO: учитывать expires_at
   // TODO: учитывать spend
   // TODO: учитывать конкурентные списания
-  return balance; // 1400 
+  return balance; // возвращаем сумму  400 
 }
 
 export async function spendBonus(
   userId: string,
   amount: number,
 ): Promise<void> {
-  // Legacy-набросок: намеренно наивная реализация для задания.
-  // Здесь специально нет транзакции, защиты от гонок и идемпотентности.
-  const balance = await getUserBalance(userId);
+  // считаем баланс 
+  const balance = await getUserBalance(userId); // 1400
 
-  if (balance < amount) {
+  // если баланс меньше выкидывем ошибку
+  if (balance < amount) { 
     throw createAppError("Not enough bonus", 400);
   }
 
+  // создаем 
   await BonusTransaction.create({
     user_id: userId,
     type: "spend",

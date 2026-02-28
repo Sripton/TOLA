@@ -1,7 +1,7 @@
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Request, Response } from "express";
 
-import { bonusQueue } from '../queue';
-import { spendBonus } from '../services/bonus.service';
+import { bonusQueue } from "../queue";
+import { spendBonus } from "../services/bonus.service";
 
 type AppError = Error & { status?: number };
 
@@ -20,7 +20,8 @@ export async function spendUserBonus(
     const amount = Number(req.body?.amount);
 
     if (!Number.isInteger(amount) || amount <= 0) {
-      throw createAppError('amount must be a positive integer', 400);
+      // amount должен быть  числом и только положительным
+      throw createAppError("amount must be a positive integer", 400);
     }
 
     await spendBonus(req.params.id, amount);
@@ -37,7 +38,7 @@ export async function enqueueExpireAccrualsJob(
   next: NextFunction,
 ): Promise<void> {
   try {
-    await bonusQueue.add('expireAccruals', {
+    await bonusQueue.add("expireAccruals", {
       createdAt: new Date().toISOString(),
     });
 
